@@ -18,6 +18,7 @@ export default function Footer() {
           <Link href="/shop" className="text-xs uppercase tracking-widest text-[#888888] hover:text-white transition-colors">ShØp</Link>
           <Link href="/about" className="text-xs uppercase tracking-widest text-[#888888] hover:text-white transition-colors">AbØut</Link>
           <Link href="/contact" className="text-xs uppercase tracking-widest text-[#888888] hover:text-white transition-colors">CØntact</Link>
+          <Link href="/instructions" className="text-xs uppercase tracking-widest text-[#888888] hover:text-white transition-colors">InstructiØns</Link>
         </div>
 
         {/* Legal links */}

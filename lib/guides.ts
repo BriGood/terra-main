@@ -35,7 +35,7 @@ export const GUIDES: Guide[] = [
     steps: [
       {
         title: 'Make safe',
-        body: 'Ensure the safety is on. Remove the magazine. Unload the firearm and confirm the chamber is empty before you start.',
+        body: 'Keep the muzzle pointed in a safe direction. Ensure the safety is on. Remove the magazine. Unload the firearm and safely confirm the chamber is empty before you start.',
         critical: true,
       },
       {
@@ -57,7 +57,7 @@ export const GUIDES: Guide[] = [
       },
       {
         title: 'Check the hold',
-        body: 'Visually verify that the T-nut has fully indexed perpendicular to the M-LOK slot. If not, loosen the screw and retighten. Then try to move CHIP by hand. If it shifts or spins, snug it up a bit more. Do not overtighten.',
+        body: 'Visually verify that the T-nut has fully indexed perpendicular to the M-LOK slot. If not, loosen the screw and retighten. Then try to move CHIP by hand. If it shifts or spins, snug it up a bit more. Do not overtighten. Make sure CHIP does not interfere with the firearm’s controls or operation. Recheck that it is tight after firing and before each use.',
       },
       {
         title: 'Done',
@@ -89,7 +89,7 @@ export const GUIDES: Guide[] = [
     steps: [
       {
         title: 'Check the fit',
-        body: 'TALON works with standard 110g, 230g and 450g isobutane canisters. Inspect each leg and do not use any that are damaged or deformed.',
+        body: 'TALON works with standard 110g, 230g and 450g isobutane canisters. Inspect each leg and do not use if any are damaged or deformed.',
       },
       {
         title: 'Separate the legs',

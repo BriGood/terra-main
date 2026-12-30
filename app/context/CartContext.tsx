@@ -11,6 +11,7 @@ import {
   removeCartLine,
 } from '@/lib/shopify-cart';
 import type { Money } from '@/lib/shopify';
+import { useOptedOut } from '@/lib/privacy';
 
 // What an add actually did, for the button to report. `limited` means Shopify
 // had less stock than requested: `added` went in this time (possibly 0) and
@@ -47,8 +48,11 @@ export function CartProvider({
   const [cart, setCart] = useState<Cart | null>(null);
   const [loading, setLoading] = useState(false);
   const client = useMemo(() => createCartClient(storeDomain, storefrontToken), [storeDomain, storefrontToken]);
+  const optedOut = useOptedOut();
 
+  // Reloads when the privacy choice changes: checkoutUrl carries it to Shopify.
   useEffect(() => {
+    if (optedOut === null) return;
     const cartId = localStorage.getItem('shopify_cart_id');
     if (cartId) {
       getCart(client, cartId)
@@ -60,7 +64,7 @@ export function CartProvider({
         // and try again on the next page load.
         .catch(() => {});
     }
-  }, [client]);
+  }, [client, optedOut]);
 
   const addToCart = useCallback(async (merchandiseId: string, quantity: number): Promise<AddToCartOutcome> => {
     setLoading(true);

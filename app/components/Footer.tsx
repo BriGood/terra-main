@@ -28,6 +28,7 @@ export default function Footer() {
           <Link href="/policies/terms-of-service" className="text-xs uppercase tracking-widest text-[#888888] hover:text-white transition-colors">Terms of Service</Link>
           <Link href="/policies/refund-policy" className="text-xs uppercase tracking-widest text-[#888888] hover:text-white transition-colors">Refund Policy</Link>
           <Link href="/policies/shipping-policy" className="text-xs uppercase tracking-widest text-[#888888] hover:text-white transition-colors">Shipping Policy</Link>
+          <Link href="/privacy-choices" className="text-xs uppercase tracking-widest text-[#888888] hover:text-white transition-colors">Your Privacy Choices</Link>
         </div>
 
         {/* Socials + copyright */}

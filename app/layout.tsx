@@ -5,7 +5,7 @@ import Nav from "./components/Nav";
 import NavSpacer from "./components/NavSpacer";
 import Footer from "./components/Footer";
 import { CartProvider } from "./context/CartContext";
-import { GoogleAnalytics } from "@next/third-parties/google";
+import Analytics from "./components/Analytics";
 import { formatThreshold, getCollections, getFreeShippingThreshold } from "@/lib/shopify";
 import { SITE_URL } from "@/lib/site";
 
@@ -129,7 +129,7 @@ export default async function RootLayout({
           <Footer />
         </CartProvider>
       </body>
-      {gaId && <GoogleAnalytics gaId={gaId} />}
+      {gaId && <Analytics gaId={gaId} />}
     </html>
   );
 }

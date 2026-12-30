@@ -6,6 +6,12 @@ import { getPolicy } from '@/lib/shopify';
 // Deduped so generateMetadata and the page share a single Shopify request per render.
 const loadPolicy = cache(getPolicy);
 
+// Shopify's policy text links to its own opt-out page, which only exists on the hidden
+// theme and redirects here before anyone can use it. Ours replaces it.
+function linkToPrivacyChoices(html: string): string {
+  return html.replace(/href="[^"]*\/pages\/data-sharing-opt-out[^"]*"/g, 'href="/privacy-choices"');
+}
+
 export async function generateStaticParams() {
   return [
     { handle: 'privacy-policy' },
@@ -45,7 +51,7 @@ export default async function PolicyPage({ params }: { params: Promise<{ handle:
         </h1>
         <div
           className="policy-body text-[#888888] leading-relaxed text-sm"
-          dangerouslySetInnerHTML={{ __html: policy.body }}
+          dangerouslySetInnerHTML={{ __html: linkToPrivacyChoices(policy.body) }}
         />
       </div>
     </main>

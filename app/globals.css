@@ -6,11 +6,19 @@
   --color-foreground: #ffffff;
   --color-muted: #888888;
   --color-border: #222222;
+  /* Underlined text links: `text-link` */
+  --color-link: #7c9cbf;
 }
 
 body {
   background: #000000;
   color: #ffffff;
+}
+
+/* The product page's add-to-cart bar comes to rest directly on top of the footer, so
+   the gap that normally sits above the footer moves above the bar (see the page). */
+body:has([data-sticky-bar-slot]) footer {
+  margin-top: 0;
 }
 
 .policy-body h1, .policy-body h2, .policy-body h3 {
@@ -24,7 +32,13 @@ body {
 .policy-body p { margin-bottom: 1rem; }
 .policy-body ul, .policy-body ol { padding-left: 1.5rem; margin-bottom: 1rem; }
 .policy-body li { margin-bottom: 0.25rem; }
-.policy-body a { color: #ffffff; text-decoration: underline; }
+.policy-body a {
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  transition: color 150ms;
+}
+.policy-body a:hover { color: #ffffff; }
 
 @keyframes kenburns {
   0%   { transform: scale(1.04) translate(0,    0);     }

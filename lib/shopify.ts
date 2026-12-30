@@ -1,4 +1,5 @@
 import { createStorefrontApiClient } from '@shopify/storefront-api-client';
+import { SITE_URL } from '@/lib/site';
 
 export type ProductListItem = {
   id: string;
@@ -46,6 +47,7 @@ export type ProductSpecs = {
   material: string | null;
   weight: string | null;
   origin: string | null;
+  instructions: { text: string; href: string } | null;
 };
 
 export type Product = {
@@ -242,7 +244,8 @@ export async function getProduct(handle: string): Promise<Product | null> {
           { namespace: "custom", key: "dimensions" },
           { namespace: "custom", key: "material" },
           { namespace: "custom", key: "weight" },
-          { namespace: "custom", key: "origin" }
+          { namespace: "custom", key: "origin" },
+          { namespace: "custom", key: "instructions" }
         ]) {
           key
           value
@@ -289,8 +292,27 @@ export async function getProduct(handle: string): Promise<Product | null> {
       material: getMeta('material'),
       weight: getMeta('weight'),
       origin: getMeta('origin'),
+      instructions: parseLink(getMeta('instructions')),
     },
   };
+}
+
+// Link metafields come back as JSON: {"text":"…","url":"https://…"}. Links to this site
+// become paths, so they open in place and work on previews. Null when unset or malformed.
+function parseLink(value: string | null): { text: string; href: string } | null {
+  if (!value) return null;
+  try {
+    const { text, url } = JSON.parse(value) as { text?: string; url?: string };
+    if (!url) return null;
+    const { protocol, origin, pathname, search, hash } = new URL(url, SITE_URL);
+    if (protocol !== 'https:' && protocol !== 'http:') return null;
+    return {
+      text: text?.trim() || 'View guide',
+      href: origin === new URL(SITE_URL).origin ? `${pathname}${search}${hash}` : url,
+    };
+  } catch {
+    return null;
+  }
 }
 
 export type FeedVariant = {

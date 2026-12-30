@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import { useCart, type AddToCartOutcome } from '@/app/context/CartContext';
 import ExpressCheckout from './ExpressCheckout';
 
@@ -59,6 +60,24 @@ function stockNotice(outcome: Exclude<AddToCartOutcome, { status: 'added' }>): s
   return `Only ${inCart} left. Your cart now has all ${inCart}.`;
 }
 
+// The page renders this slot at the end of its content; see StickyBarSlot.
+const noSubscription = () => () => {};
+const findStickyBarSlot = () => document.querySelector('[data-sticky-bar-slot]');
+
+// Holds the floating add-to-cart bar. Sticky rather than fixed: it floats at the bottom
+// of the screen while the product is in view, then rests at the end of the content, so
+// it never covers the footer. Must be the last child of an element spanning the page.
+// The height is reserved (48px controls, 24px padding, 1px border) so nothing moves when
+// the bar appears, and clicks pass through while it's hidden.
+export function StickyBarSlot() {
+  return (
+    <div
+      data-sticky-bar-slot
+      className="sticky bottom-0 z-40 mt-auto h-[73px] -mx-6 lg:-mx-20 pointer-events-none"
+    />
+  );
+}
+
 export default function AddToCart({ merchandiseId, availableForSale, checkoutUrl, storeDomain }: Props) {
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
@@ -68,6 +87,7 @@ export default function AddToCart({ merchandiseId, availableForSale, checkoutUrl
   const [showSticky, setShowSticky] = useState(false);
   const sectionRef = useRef<HTMLDivElement>(null);
   const { addToCart, loading } = useCart();
+  const stickyBarSlot = useSyncExternalStore(noSubscription, findStickyBarSlot, () => null);
 
   useEffect(() => {
     const target = sectionRef.current;
@@ -159,30 +179,33 @@ export default function AddToCart({ merchandiseId, availableForSale, checkoutUrl
       </div>
 
       {/* Sticky bar */}
-      <div
-        className={`fixed bottom-0 left-0 right-0 z-40 bg-black border-t border-[#222] px-4 py-3 transition-opacity duration-100 ${
-          showSticky ? 'opacity-100' : 'opacity-0 pointer-events-none'
-        }`}
-      >
-        {/* Repeated here: the in-page notice is off screen whenever this bar shows. */}
-        {noticeText && (
-          <p className="max-w-screen-xl mx-auto text-sm text-[#d9d9d9] mb-2" aria-hidden="true">
-            {noticeText}
-          </p>
-        )}
-        {/* items-stretch, not items-center — the quantity control has no height
-            of its own, so centring left it shorter than the button beside it. */}
-        <div className="max-w-screen-xl mx-auto flex items-stretch gap-3 h-12">
-          <QuantitySelector quantity={quantity} onChange={setQuantity} />
-          <button
-            onClick={handleAddToCart}
-            disabled={soldOut || loading}
-            className={`${ADD_TO_CART_CLASSES} h-full`}
-          >
-            {buttonLabel}
-          </button>
-        </div>
-      </div>
+      {stickyBarSlot && createPortal(
+        <div
+          className={`absolute bottom-0 left-0 right-0 bg-black border-t border-[#222] px-4 py-3 transition-opacity duration-100 ${
+            showSticky ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+          }`}
+        >
+          {/* Repeated here: the in-page notice is off screen whenever this bar shows. */}
+          {noticeText && (
+            <p className="max-w-screen-xl mx-auto text-sm text-[#d9d9d9] mb-2" aria-hidden="true">
+              {noticeText}
+            </p>
+          )}
+          {/* items-stretch, not items-center — the quantity control has no height
+              of its own, so centring left it shorter than the button beside it. */}
+          <div className="max-w-screen-xl mx-auto flex items-stretch gap-3 h-12">
+            <QuantitySelector quantity={quantity} onChange={setQuantity} />
+            <button
+              onClick={handleAddToCart}
+              disabled={soldOut || loading}
+              className={`${ADD_TO_CART_CLASSES} h-full`}
+            >
+              {buttonLabel}
+            </button>
+          </div>
+        </div>,
+        stickyBarSlot,
+      )}
     </>
   );
 }

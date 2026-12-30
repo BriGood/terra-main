@@ -157,7 +157,7 @@ export default function CartPage() {
 
               <Link
                 href="/shop"
-                className="text-center text-xs uppercase tracking-widest text-[#888888] hover:text-white transition-colors"
+                className="self-center text-xs uppercase tracking-widest text-link underline underline-offset-4 hover:text-white transition-colors"
               >
                 Continue ShØpping
               </Link>

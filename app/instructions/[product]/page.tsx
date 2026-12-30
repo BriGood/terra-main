@@ -88,7 +88,7 @@ export default async function GuidePage({ params }: Props) {
 
         <Link
           href={guide.productHref}
-          className="inline-block mt-6 text-sm text-[#888888] underline underline-offset-4 decoration-[#555] hover:text-white hover:decoration-white transition-colors"
+          className="inline-block mt-6 text-sm text-link underline underline-offset-4 hover:text-white transition-colors"
         >
           View {guide.name}
         </Link>
@@ -97,7 +97,7 @@ export default async function GuidePage({ params }: Props) {
           Stuck on a step?{' '}
           <Link
             href="/contact"
-            className="underline underline-offset-4 decoration-[#555] hover:text-white hover:decoration-white transition-colors"
+            className="text-link underline underline-offset-4 hover:text-white transition-colors"
           >
             Contact us
           </Link>{' '}

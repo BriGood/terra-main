@@ -7,6 +7,8 @@ import ProductImageCarousel from '@/app/components/ProductImageCarousel';
 import VariantSelector from '@/app/components/VariantSelector';
 import { ProductImageJumpProvider } from '@/app/components/ProductImageJump';
 import Breadcrumbs from '@/app/components/Breadcrumbs';
+import { StickyBarSlot } from '@/app/components/AddToCart';
+import Link from '@/app/components/HoverPrefetchLink';
 
 // Deduped so generateMetadata and the page share a single Shopify request per render.
 const loadProduct = cache(getProduct);
@@ -88,14 +90,14 @@ export default async function ProductPage({
   };
 
   return (
-    <main className="min-h-screen bg-black text-white px-6 pt-14 pb-14 lg:px-20">
+    <main className={`min-h-screen flex flex-col bg-black text-white px-6 pt-14 lg:px-20 ${inStock ? '' : 'pb-14'}`}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(productJsonLd).replace(/</g, '\\u003c'),
         }}
       />
-      <div className="max-w-6xl mx-auto">
+      <div className="w-full max-w-6xl mx-auto">
         <Breadcrumbs
           crumbs={[
             { label: 'ShØp', href: '/shop' },
@@ -111,7 +113,7 @@ export default async function ProductPage({
             width where a 4:3 image and its thumbnails still fit the window height
             (16rem covers the nav, breadcrumb, thumbnail strip and some space below it). It never drops
             below 37.5rem for height alone, so short laptop screens keep a big photo. */}
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,min(75rem,max(37.5rem,calc((100svh-16rem)*4/3))))_clamp(22rem,32vw,31rem)] lg:justify-center gap-6 lg:gap-12">
+        <div className={`${inStock ? 'pb-20' : ''} grid grid-cols-1 lg:grid-cols-[minmax(0,min(75rem,max(37.5rem,calc((100svh-16rem)*4/3))))_clamp(22rem,32vw,31rem)] lg:justify-center gap-6 lg:gap-12`}>
 
           {/* Images */}
           <ProductImageCarousel images={product.images} title={product.title} />
@@ -144,31 +146,42 @@ export default async function ProductPage({
               />
             )}
 
-            {(product.specs.dimensions || product.specs.material || product.specs.weight || product.specs.origin) && (
+            {(product.specs.dimensions || product.specs.material || product.specs.weight || product.specs.origin || product.specs.instructions) && (
               <div className="mt-12">
                 <div className="flex flex-col gap-3">
                   {product.specs.dimensions && (
-                    <div className="flex justify-between text-sm">
+                    <div className="flex items-baseline justify-between text-sm">
                       <span className="text-[#555] uppercase tracking-widest text-xs">Dimensions</span>
                       <span className="text-[#888888]">{product.specs.dimensions}</span>
                     </div>
                   )}
                   {product.specs.material && (
-                    <div className="flex justify-between text-sm border-t border-[#111] pt-3">
+                    <div className="flex items-baseline justify-between text-sm border-t border-[#111] pt-3">
                       <span className="text-[#555] uppercase tracking-widest text-xs">Material</span>
                       <span className="text-[#888888]">{product.specs.material}</span>
                     </div>
                   )}
                   {product.specs.weight && (
-                    <div className="flex justify-between text-sm border-t border-[#111] pt-3">
+                    <div className="flex items-baseline justify-between text-sm border-t border-[#111] pt-3">
                       <span className="text-[#555] uppercase tracking-widest text-xs">Weight</span>
                       <span className="text-[#888888]">{product.specs.weight}</span>
                     </div>
                   )}
                   {product.specs.origin && (
-                    <div className="flex justify-between text-sm border-t border-[#111] pt-3">
+                    <div className="flex items-baseline justify-between text-sm border-t border-[#111] pt-3">
                       <span className="text-[#555] uppercase tracking-widest text-xs">Origin</span>
                       <span className="text-[#888888]">{product.specs.origin}</span>
+                    </div>
+                  )}
+                  {product.specs.instructions && (
+                    <div className="flex items-baseline justify-between gap-6 text-sm border-t border-[#111] pt-3">
+                      <span className="text-[#555] uppercase tracking-widest text-xs">Instructions</span>
+                      <Link
+                        href={product.specs.instructions.href}
+                        className="text-right text-link underline underline-offset-4 hover:text-white transition-colors"
+                      >
+                        {product.specs.instructions.text}
+                      </Link>
                     </div>
                   )}
                 </div>
@@ -178,6 +191,7 @@ export default async function ProductPage({
 
         </div>
       </ProductImageJumpProvider>
+      {inStock && <StickyBarSlot />}
     </main>
   );
 }

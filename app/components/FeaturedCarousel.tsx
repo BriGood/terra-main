@@ -64,14 +64,15 @@ export default function FeaturedCarousel({ products }: { products: ProductListIt
   }
 
   return (
-    <div className="relative">
-      {/* Arrows — desktop only; mobile uses swipe + dots */}
+    <div className="@container relative">
+      {/* Arrows — for any mouse or trackpad, however narrow the window; touch screens use swipe + dots.
+          `top` is half the photo height: card width minus its padding, at 4:3. */}
       <button
         type="button"
         aria-label="Previous product"
         onClick={() => scrollByCard(-1)}
         disabled={atStart}
-        className="hidden lg:flex absolute left-0 top-[38%] -translate-y-1/2 -translate-x-1/2 z-10 h-12 w-12 items-center justify-center bg-[#1a1a1a] text-white hover:bg-[#2a2a2a] transition-colors disabled:opacity-30 disabled:pointer-events-none"
+        className="hidden lg:flex pointer-fine:flex absolute left-0 top-[calc((50cqw-1rem)*0.375)] lg:top-[calc((25cqw-2rem)*0.375)] -translate-y-1/2 -translate-x-1/2 z-10 h-12 w-12 items-center justify-center bg-[#1a1a1a] text-white hover:bg-[#2a2a2a] transition-colors disabled:opacity-30 disabled:pointer-events-none"
       >
         <ChevronLeftIcon size={20} />
       </button>
@@ -80,7 +81,7 @@ export default function FeaturedCarousel({ products }: { products: ProductListIt
         aria-label="Next product"
         onClick={() => scrollByCard(1)}
         disabled={atEnd}
-        className="hidden lg:flex absolute right-0 top-[38%] -translate-y-1/2 translate-x-1/2 z-10 h-12 w-12 items-center justify-center bg-[#1a1a1a] text-white hover:bg-[#2a2a2a] transition-colors disabled:opacity-30 disabled:pointer-events-none"
+        className="hidden lg:flex pointer-fine:flex absolute right-0 top-[calc((50cqw-1rem)*0.375)] lg:top-[calc((25cqw-2rem)*0.375)] -translate-y-1/2 translate-x-1/2 z-10 h-12 w-12 items-center justify-center bg-[#1a1a1a] text-white hover:bg-[#2a2a2a] transition-colors disabled:opacity-30 disabled:pointer-events-none"
       >
         <ChevronRightIcon size={20} />
       </button>

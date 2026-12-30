@@ -10,6 +10,7 @@ import {
   updateCartLine,
   removeCartLine,
 } from '@/lib/shopify-cart';
+import type { Money } from '@/lib/shopify';
 
 // What an add actually did, for the button to report. `limited` means Shopify
 // had less stock than requested: `added` went in this time (possibly 0) and
@@ -27,6 +28,7 @@ type CartContextType = {
   updateQuantity: (lineId: string, quantity: number) => Promise<void>;
   removeItem: (lineId: string) => Promise<void>;
   checkoutUrl: string | null;
+  freeShippingThreshold: Money | null;
 };
 
 const CartContext = createContext<CartContextType | null>(null);
@@ -35,10 +37,12 @@ export function CartProvider({
   children,
   storeDomain,
   storefrontToken,
+  freeShippingThreshold,
 }: {
   children: ReactNode;
   storeDomain: string;
   storefrontToken: string;
+  freeShippingThreshold: Money | null;
 }) {
   const [cart, setCart] = useState<Cart | null>(null);
   const [loading, setLoading] = useState(false);
@@ -114,6 +118,7 @@ export function CartProvider({
       updateQuantity,
       removeItem,
       checkoutUrl: cart?.checkoutUrl ?? null,
+      freeShippingThreshold,
     }}>
       {children}
     </CartContext.Provider>

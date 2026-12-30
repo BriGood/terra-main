@@ -478,9 +478,11 @@ export async function getPolicy(handle: string): Promise<ShopPolicy | null> {
 // Shop metafield `custom.free_shipping_threshold` (Money), edited in admin under
 // Settings → Custom data → Shop. The Storefront API can't read shipping rates,
 // so this is a separate value the merchant keeps in sync with the free-shipping
-// minimum on the rate itself. Returns the header-ready string ("$40"), or null
-// when it's unset so the header shows nothing rather than a stale number.
-export async function getFreeShippingThreshold(): Promise<string | null> {
+// minimum on the rate itself. Null when it's unset, so the header and cart show
+// nothing rather than a stale number.
+export type Money = { amount: number; currencyCode: string };
+
+export async function getFreeShippingThreshold(): Promise<Money | null> {
   try {
     const client = getClient();
     const { data, errors } = await client.request(`
@@ -496,14 +498,19 @@ export async function getFreeShippingThreshold(): Promise<string | null> {
     const { amount, currency_code } = JSON.parse(value) as { amount: string; currency_code: string };
     const number = parseFloat(amount);
     if (!Number.isFinite(number)) return null;
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: currency_code,
-      minimumFractionDigits: Number.isInteger(number) ? 0 : 2,
-    }).format(number);
+    return { amount: number, currencyCode: currency_code };
   } catch {
     return null;
   }
+}
+
+// Drops the cents from whole amounts: "$40", but "$39.50".
+export function formatThreshold({ amount, currencyCode }: Money): string {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: currencyCode,
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+  }).format(amount);
 }
 
 export function formatPrice(amount: string, currencyCode: string): string {

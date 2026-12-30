@@ -5,9 +5,10 @@ import Link from '@/app/components/HoverPrefetchLink';
 import { useCart } from '@/app/context/CartContext';
 import { formatPrice } from '@/lib/shopify';
 import Breadcrumbs from '@/app/components/Breadcrumbs';
+import FreeShippingProgress from '@/app/components/FreeShippingProgress';
 
 export default function CartPage() {
-  const { cart, itemCount, loading, updateQuantity, removeItem, checkoutUrl } = useCart();
+  const { cart, itemCount, loading, updateQuantity, removeItem, checkoutUrl, freeShippingThreshold } = useCart();
 
   if (itemCount === 0) {
     return (
@@ -109,6 +110,10 @@ export default function CartPage() {
             {cart && formatPrice(cart.totalAmount.amount, cart.totalAmount.currencyCode)}
           </span>
         </div>
+
+        {cart && freeShippingThreshold && (
+          <FreeShippingProgress total={cart.totalAmount} threshold={freeShippingThreshold} />
+        )}
 
         {/* Checkout */}
         <a

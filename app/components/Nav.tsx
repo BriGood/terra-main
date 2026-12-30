@@ -1,7 +1,6 @@
 'use client';
 
 import Link from '@/app/components/HoverPrefetchLink';
-import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { useCart } from '@/app/context/CartContext';
@@ -14,6 +13,32 @@ function CartIcon() {
       <circle cx="19" cy="21" r="1" />
       <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
     </svg>
+  );
+}
+
+// Pre-rendered PNGs rather than the SVGs: some browsers draw SVGs on the GPU with very
+// coarse edge smoothing, which looks jagged at this size. One file per screen density
+// keeps it pixel-for-pixel. Regenerate with `npm run logo`.
+const LOGO_DENSITIES = [1, 1.25, 1.5, 2, 3];
+
+function LogoImage({ name, alt, width, height, className }: {
+  name: 'icon' | 'stacked' | 'text';
+  alt: string;
+  width: number;
+  height: number;
+  className: string;
+}) {
+  const src = (density: number) => `/Branding/header/${name}@${density}x.png`;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src(2)}
+      srcSet={LOGO_DENSITIES.map((density) => `${src(density)} ${density}x`).join(', ')}
+      alt={alt}
+      width={width}
+      height={height}
+      className={className}
+    />
   );
 }
 
@@ -48,27 +73,9 @@ export default function Nav({
 
         {/* Logo */}
         <Link href="/" className="flex items-center gap-3">
-          <Image
-            src="/Branding/Terra_Round%20Logo%20Only.svg"
-            alt="Terra Fieldworks"
-            width={40}
-            height={40}
-            className="block"
-          />
-          <Image
-            src="/Branding/Terra_Stacked%20Text%20Only.svg"
-            alt=""
-            width={120}
-            height={120}
-            className="block md:hidden h-auto"
-          />
-          <Image
-            src="/Branding/Terra_Text%20Only.svg"
-            alt=""
-            width={360}
-            height={16}
-            className="hidden md:block"
-          />
+          <LogoImage name="icon" alt="Terra Fieldworks" width={40} height={40} className="block" />
+          <LogoImage name="stacked" alt="" width={120} height={24} className="block md:hidden" />
+          <LogoImage name="text" alt="" width={360} height={16} className="hidden md:block" />
         </Link>
 
         {/* Desktop links */}

@@ -11,6 +11,7 @@
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "preview:cf": "opennextjs-cloudflare build && wrangler dev",
     "images": "node scripts/generate-hero-images.mjs",
+    "logo": "node scripts/build-logo.mjs",
     "postinstall": "patch-package"
   },
   "dependencies": {

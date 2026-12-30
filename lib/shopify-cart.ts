@@ -1,4 +1,5 @@
 import { createStorefrontApiClient, type StorefrontApiClient } from '@shopify/storefront-api-client';
+import { visitorConsentDirective } from '@/lib/privacy';
 
 // Cart calls run in the browser, straight against Shopify's Storefront API, so
 // adding to or reading the cart never touches the Worker. The Storefront token
@@ -93,7 +94,7 @@ export async function createCart(
 ): Promise<AddToCartResult> {
   const { data, errors } = await client.request(
     `
-    mutation CartCreate($lines: [CartLineInput!]) {
+    mutation CartCreate($lines: [CartLineInput!]) ${visitorConsentDirective()} {
       cartCreate(input: { lines: $lines }) {
         cart { ${CART_FIELDS} }
         warnings { code }
@@ -114,7 +115,7 @@ export async function addCartLine(
 ): Promise<AddToCartResult> {
   const { data, errors } = await client.request(
     `
-    mutation CartLinesAdd($cartId: ID!, $lines: [CartLineInput!]!) {
+    mutation CartLinesAdd($cartId: ID!, $lines: [CartLineInput!]!) ${visitorConsentDirective()} {
       cartLinesAdd(cartId: $cartId, lines: $lines) {
         cart { ${CART_FIELDS} }
         warnings { code }
@@ -135,7 +136,7 @@ export async function updateCartLine(
 ): Promise<Cart> {
   const { data, errors } = await client.request(
     `
-    mutation CartLinesUpdate($cartId: ID!, $lines: [CartLineUpdateInput!]!) {
+    mutation CartLinesUpdate($cartId: ID!, $lines: [CartLineUpdateInput!]!) ${visitorConsentDirective()} {
       cartLinesUpdate(cartId: $cartId, lines: $lines) {
         cart { ${CART_FIELDS} }
       }
@@ -154,7 +155,7 @@ export async function removeCartLine(client: StorefrontApiClient, cartId: string
 async function removeCartLines(client: StorefrontApiClient, cartId: string, lineIds: string[]): Promise<Cart> {
   const { data, errors } = await client.request(
     `
-    mutation CartLinesRemove($cartId: ID!, $lineIds: [ID!]!) {
+    mutation CartLinesRemove($cartId: ID!, $lineIds: [ID!]!) ${visitorConsentDirective()} {
       cartLinesRemove(cartId: $cartId, lineIds: $lineIds) {
         cart { ${CART_FIELDS} }
       }
@@ -169,7 +170,7 @@ async function removeCartLines(client: StorefrontApiClient, cartId: string, line
 export async function getCart(client: StorefrontApiClient, cartId: string): Promise<Cart | null> {
   const { data, errors } = await client.request(
     `
-    query GetCart($cartId: ID!) {
+    query GetCart($cartId: ID!) ${visitorConsentDirective()} {
       cart(id: $cartId) { ${CART_FIELDS} }
     }
   `,

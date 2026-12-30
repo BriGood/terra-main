@@ -201,7 +201,7 @@ export default function ProductImageCarousel({ images, title }: Props) {
                     fill
                     className="object-cover"
                     priority={i === 0}
-                    sizes="(min-width: 1024px) 600px, 100vw"
+                    sizes="(min-width: 1024px) min(1200px, 60vw), 100vw"
                   />
                 </div>
               ))}

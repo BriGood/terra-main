@@ -107,7 +107,11 @@ export default async function ProductPage({
         />
       </div>
       <ProductImageJumpProvider>
-        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-6 lg:gap-12">
+        {/* On desktop the photo takes whatever the details column leaves, up to the
+            width where a 4:3 image and its thumbnails still fit the window height
+            (16rem covers the nav, breadcrumb, thumbnail strip and some space below it). It never drops
+            below 37.5rem for height alone, so short laptop screens keep a big photo. */}
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,min(75rem,max(37.5rem,calc((100svh-16rem)*4/3))))_clamp(22rem,32vw,31rem)] lg:justify-center gap-6 lg:gap-12">
 
           {/* Images */}
           <ProductImageCarousel images={product.images} title={product.title} />

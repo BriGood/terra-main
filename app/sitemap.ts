@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { getProducts, getCollections } from '@/lib/shopify';
+import { GUIDES } from '@/lib/guides';
 import { SITE_URL } from '@/lib/site';
 
 // Re-generate at most hourly so newly published/unpublished products are picked up
@@ -23,6 +24,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: '/about', priority: 0.6 },
     { path: '/contact', priority: 0.5 },
     { path: '/faq', priority: 0.5 },
+    { path: '/instructions', priority: 0.5 },
+    ...GUIDES.map((g) => ({ path: `/instructions/${g.slug}`, priority: 0.5 })),
     { path: '/journal', priority: 0.5 },
   ].map(({ path, priority }) => ({
     url: `${SITE_URL}${path}`,

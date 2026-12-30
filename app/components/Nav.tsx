@@ -38,7 +38,7 @@ export default function Nav({
           so NavSpacer's offset stays right; only the text drops out. */}
       <div className="h-8 flex items-center justify-center border-b border-[#222]">
         {freeShippingThreshold && (
-          <p className="text-xs uppercase tracking-widest text-[#888888]">
+          <p className="text-xs uppercase tracking-widest text-[#D08A4E]">
             Free shipping on orders over {freeShippingThreshold}
           </p>
         )}

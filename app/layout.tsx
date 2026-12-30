@@ -6,7 +6,7 @@ import NavSpacer from "./components/NavSpacer";
 import Footer from "./components/Footer";
 import { CartProvider } from "./context/CartContext";
 import { GoogleAnalytics } from "@next/third-parties/google";
-import { getCollections, getFreeShippingThreshold } from "@/lib/shopify";
+import { formatThreshold, getCollections, getFreeShippingThreshold } from "@/lib/shopify";
 import { SITE_URL } from "@/lib/site";
 
 // Every page is served from the OpenNext cache and re-rendered in the
@@ -119,8 +119,12 @@ export default async function RootLayout({
         <CartProvider
           storeDomain={process.env.SHOPIFY_STORE_DOMAIN ?? ""}
           storefrontToken={process.env.SHOPIFY_STOREFRONT_TOKEN ?? ""}
+          freeShippingThreshold={freeShippingThreshold}
         >
-          <Nav collections={collections} freeShippingThreshold={freeShippingThreshold} />
+          <Nav
+            collections={collections}
+            freeShippingThreshold={freeShippingThreshold && formatThreshold(freeShippingThreshold)}
+          />
           <NavSpacer>{children}</NavSpacer>
           <Footer />
         </CartProvider>

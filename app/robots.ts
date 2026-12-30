@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: '*',
       allow: '/',
       // User-specific and non-content routes — no SEO value, keep them out of the index.
-      // /card is the QR redirect; it should never be indexed (the canonical home is "/").
+      // /card is the QR redirect; it should never be indexed (it only forwards to /instructions).
       disallow: ['/cart', '/order/', '/api/', '/card'],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,

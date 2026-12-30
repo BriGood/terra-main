@@ -42,6 +42,6 @@ for (const { name, file, width, height, adjust } of LOGOS) {
     await sharp(large)
       .resize(w, h, { kernel: 'lanczos3' })
       .png({ compressionLevel: 9 })
-      .toFile(`${OUT}/${name}@${density}x.png`);
+      .toFile(`${OUT}/${name}-${density}x.png`);
   }
 }

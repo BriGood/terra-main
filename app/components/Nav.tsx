@@ -28,7 +28,7 @@ function LogoImage({ name, alt, width, height, className }: {
   height: number;
   className: string;
 }) {
-  const src = (density: number) => `/Branding/header/${name}@${density}x.png`;
+  const src = (density: number) => `/Branding/header/${name}-${density}x.png`;
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img

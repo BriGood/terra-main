@@ -9,9 +9,20 @@ export type Guide = {
   productHref: string;
   images: { file: string; alt: string }[];
   // `critical` sets a step's heading and text in muted red so it can't be skimmed past.
-  steps: { title: string; body: string; tip?: string; critical?: boolean }[];
+  // `warning` follows the body in the same red, for a step where only part is critical;
+  // `afterWarning` returns to normal text for anything that has to come after it.
+  steps: {
+    title: string;
+    body: string;
+    warning?: string;
+    afterWarning?: string;
+    tip?: string;
+    critical?: boolean;
+  }[];
   maintenance?: string;
-  notices: string[];
+  // The guide shows the product's Shopify disclosures; these stand in for them only
+  // when they can't be loaded.
+  fallbackNotices: string[];
 };
 
 // Slugs are the public URL (/instructions/chip), so a printed QR or a support
@@ -19,7 +30,7 @@ export type Guide = {
 export const GUIDES: Guide[] = [
   {
     slug: 'chip',
-    name: 'CHIP (MLOK)',
+    name: 'CHIP (M-LOK)',
     subtitle: 'Battery & Parts Storage',
     productHref: '/shop/chip-cr2032-battery-storage-m-lok',
     images: [
@@ -43,12 +54,17 @@ export const GUIDES: Guide[] = [
         body: 'CHIP comes with two. Use the standard round base for M-LOK slots, or the D-shaped base for Magpul MOE SL-K and SL-M stocks.',
       },
       {
+        title: 'Pick your spot',
+        body: 'Choose a mounting point away from extreme heat, such as the gas block, suppressor, etc. Heat can damage the battery.',
+        warning: 'Make sure CHIP will not interfere with the firearm’s controls or operation.',
+      },
+      {
         title: 'Remove the cap',
         body: 'Unscrew the logo cap and take out anything stored inside.',
       },
       {
         title: 'Assemble',
-        body: 'Set the base where you intend to attach CHIP. For general M-LOK use, mount it away from any source of extreme heat, such as the gas block.',
+        body: 'Set the base where you intend to attach CHIP.',
       },
       {
         title: 'Mount it',
@@ -57,7 +73,9 @@ export const GUIDES: Guide[] = [
       },
       {
         title: 'Check the hold',
-        body: 'Visually verify that the T-nut has fully indexed perpendicular to the M-LOK slot. If not, loosen the screw and retighten. Then try to move CHIP by hand. If it shifts or spins, snug it up a bit more. Do not overtighten. Make sure CHIP does not interfere with the firearm’s controls or operation. Recheck that it is tight after firing and before each use.',
+        body: 'Visually verify that the T-nut has fully indexed perpendicular to the M-LOK slot. If not, loosen the screw and retighten. Then try to move CHIP by hand. If it shifts or spins, snug it up a bit more. Do not overtighten.',
+        warning: 'Perform one final check that CHIP does not interfere with the firearm’s controls or operation.',
+        afterWarning: 'Recheck that it is tight after firing and before each use.',
       },
       {
         title: 'Done',
@@ -66,7 +84,7 @@ export const GUIDES: Guide[] = [
     ],
     maintenance:
       'If the cap starts to feel gritty, wipe the O-ring and threads clean, then apply a small dab of lubricant to the O-ring. The O-ring is nitrile rubber, so it resists common petroleum-based lubricants.',
-    notices: [
+    fallbackNotices: [
       'Button cell and coin batteries pose a severe internal burn hazard if swallowed. Always keep new and old batteries out of reach of children. CHIP is not certified as child-resistant packaging.',
       'Prolonged exposure to elevated temperatures can degrade batteries. Consider heat when choosing a mounting location, and follow the battery manufacturer’s storage temperatures.',
     ],
@@ -114,7 +132,7 @@ export const GUIDES: Guide[] = [
     ],
     maintenance:
       'Scrub the legs with a brush and warm, soapy water. If the magnets pick up iron particles from the dirt, wipe them clean or lift the particles off with a piece of tape.',
-    notices: [
+    fallbackNotices: [
       'Talons are a supplemental stabilizing accessory and do not eliminate the risk of tipping.',
       'Keep away from direct flame and excessive heat. Always follow the stove and fuel canister manufacturer’s safety instructions, including cookware and canister size limits.',
     ],
@@ -150,10 +168,9 @@ export const GUIDES: Guide[] = [
       },
     ],
     maintenance:
-      'The lid polishes itself and slides smoother with use. If it starts to feel gritty from pouch particles, wash the case and lid with warm, soapy water and dry them fully before loading. If the magnets pick up any metal particles, wipe them clean or lift the particles off with a piece of tape.',
-    notices: [
-      'Contains strong magnets that may interfere with pacemakers and other medical devices. Keep at least 6 inches (15 cm) away from medical implants and do not carry in a chest pocket over an implant.',
-      'Not dishwasher safe. Hand wash only.',
+      'The lid polishes itself and slides smoother with use. If it starts to feel gritty from pouch particles, wash the case and lid by hand with warm, soapy water and dry them fully before loading. Not dishwasher safe. If the magnets pick up any metal particles, wipe them clean or lift the particles off with a piece of tape.',
+    fallbackNotices: [
+      'Contains strong magnets that may interfere with pacemakers and other medical devices. Keep away from medical implants, and do not carry in a pocket over one.',
     ],
   },
 ];

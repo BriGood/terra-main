@@ -122,6 +122,7 @@ export default function VariantSelector({ variants, storeDomain, productTitle, p
         <AddToCart
           merchandiseId={selected.id}
           availableForSale={selected.availableForSale}
+          quantityAvailable={selected.quantityAvailable}
           storeDomain={storeDomain}
         />
       ) : (

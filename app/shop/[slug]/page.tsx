@@ -1,17 +1,26 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
-import { getProduct, getProducts } from '@/lib/shopify';
+import { notFound, permanentRedirect } from 'next/navigation';
+import { descriptiveTitle, getProduct, getProducts } from '@/lib/shopify';
+import { resolveNotices } from '@/lib/product-notices';
 import { SITE_URL } from '@/lib/site';
 import ProductImageCarousel from '@/app/components/ProductImageCarousel';
 import VariantSelector from '@/app/components/VariantSelector';
 import { ProductImageJumpProvider } from '@/app/components/ProductImageJump';
 import Breadcrumbs from '@/app/components/Breadcrumbs';
+import ProductNotices from '@/app/components/ProductNotices';
 import { StickyBarSlot } from '@/app/components/AddToCart';
 import Link from '@/app/components/HoverPrefetchLink';
 
 // Deduped so generateMetadata and the page share a single Shopify request per render.
 const loadProduct = cache(getProduct);
+
+// Old handle → new handle, for products renamed in Shopify. Only consulted once the
+// old handle stops resolving, so an entry can ship before the rename happens.
+const RENAMED_HANDLES: Record<string, string> = {
+  talons: 'talon-fuel-canister-stand',
+  sixshooter: 'sixshooter-nicotine-pouch-case',
+};
 
 // Prerenders the catalog at build so product pages are served from cache like
 // the rest of the site. Products added later render on their first visit and
@@ -68,13 +77,19 @@ export default async function ProductPage({
   const { slug } = await params;
   const product = await loadProduct(slug);
 
-  if (!product) notFound();
+  if (!product) {
+    const renamed = Object.hasOwn(RENAMED_HANDLES, slug) ? RENAMED_HANDLES[slug] : null;
+    if (renamed && (await loadProduct(renamed))) permanentRedirect(`/shop/${renamed}`);
+    notFound();
+  }
+
+  const { body: descriptionHtml, notices } = resolveNotices(product.descriptionHtml, product.disclosures);
 
   const inStock = product.variants.some((v) => v.availableForSale);
   const productJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
-    name: product.title,
+    name: descriptiveTitle(product),
     description: product.description,
     image: product.images.map((img) => img.url),
     ...(product.vendor ? { brand: { '@type': 'Brand', name: product.vendor } } : {}),
@@ -121,14 +136,16 @@ export default async function ProductPage({
           {/* Details */}
           <div className="flex flex-col">
             <div className="mb-4">
-              <h1 className="text-3xl font-extrabold uppercase tracking-widest">
-                {product.title}
+              {/* One heading, so it says what the product is and not just its name. */}
+              <h1 className="uppercase tracking-widest">
+                <span className="block text-3xl font-extrabold">{product.title}</span>
+                {product.productType && (
+                  <>
+                    {' '}
+                    <span className="block mt-1 text-sm text-[#888888]">{product.productType}</span>
+                  </>
+                )}
               </h1>
-              {product.productType && (
-                <p className="mt-1 text-sm uppercase tracking-widest text-[#888888]">
-                  {product.productType}
-                </p>
-              )}
             </div>
 
             <VariantSelector
@@ -139,10 +156,10 @@ export default async function ProductPage({
               colorSwatches={product.colorSwatches}
             />
 
-            {product.descriptionHtml && (
+            {descriptionHtml && (
               <div
                 className="text-[#888888] mt-8 leading-snug [&_p]:mb-2 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-2"
-                dangerouslySetInnerHTML={{ __html: product.descriptionHtml }}
+                dangerouslySetInnerHTML={{ __html: descriptionHtml }}
               />
             )}
 
@@ -187,6 +204,8 @@ export default async function ProductPage({
                 </div>
               </div>
             )}
+
+            <ProductNotices notices={notices} />
           </div>
 
         </div>

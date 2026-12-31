@@ -1,4 +1,5 @@
-import { getAllProductsForFeed, type FeedProduct, type FeedVariant } from '@/lib/shopify';
+import { descriptiveTitle, getAllProductsForFeed, type FeedProduct, type FeedVariant } from '@/lib/shopify';
+import { disclosuresToText } from '@/lib/product-notices';
 import { SITE_URL } from '@/lib/site';
 
 // Merchant Center fetches on its own daily schedule, so hourly is ample: a price
@@ -40,7 +41,8 @@ function variantItem(product: FeedProduct, variant: FeedVariant): string {
   // Shopify names the lone variant of a single-variant product "Default Title";
   // it's an internal placeholder, not something to show a shopper.
   const variantLabel = variant.title && variant.title !== 'Default Title' ? variant.title : null;
-  const title = variantLabel ? `${product.title} — ${variantLabel}` : product.title;
+  const name = descriptiveTitle(product);
+  const title = variantLabel ? `${name} — ${variantLabel}` : name;
 
   // Google reads `price` as the regular price and `sale_price` as what's being
   // charged now, so a discounted variant sends compare-at as the former.
@@ -52,7 +54,11 @@ function variantItem(product: FeedProduct, variant: FeedVariant): string {
     tag('g:id', variant.id),
     tag('g:item_group_id', product.id),
     tag('title', title),
-    tag('description', product.description || product.title),
+    // Disclosures live outside the description but still belong in the listing.
+    tag(
+      'description',
+      [product.description, disclosuresToText(product.disclosures)].filter(Boolean).join(' ') || product.title
+    ),
     // Every variant points at the product page: it has no per-variant URL, so a
     // ?variant= parameter would be a link to a page that ignores it.
     tag('link', `${SITE_URL}/shop/${product.handle}`),

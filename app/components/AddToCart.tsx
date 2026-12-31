@@ -8,6 +8,7 @@ import ExpressCheckout from './ExpressCheckout';
 type Props = {
   merchandiseId: string;
   availableForSale: boolean;
+  quantityAvailable: number | null;
   storeDomain: string;
 };
 
@@ -59,6 +60,10 @@ function stockNotice(outcome: Exclude<AddToCartOutcome, { status: 'added' }>): s
   return `Only ${inCart} left. Your cart now has all ${inCart}.`;
 }
 
+// Counted per variant, so each color warns on its own. Raise it as sales pick up:
+// around two to three weeks of a typical color's sales keeps the message meaningful.
+const LOW_STOCK_THRESHOLD = 5;
+
 // The page renders this slot at the end of its content; see StickyBarSlot.
 const noSubscription = () => () => {};
 const findStickyBarSlot = () => document.querySelector('[data-sticky-bar-slot]');
@@ -77,7 +82,7 @@ export function StickyBarSlot() {
   );
 }
 
-export default function AddToCart({ merchandiseId, availableForSale, storeDomain }: Props) {
+export default function AddToCart({ merchandiseId, availableForSale, quantityAvailable, storeDomain }: Props) {
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
   // Keyed by variant so picking another colour clears them without an effect.
@@ -149,12 +154,25 @@ export default function AddToCart({ merchandiseId, availableForSale, storeDomain
 
   const soldOut = !availableForSale || soldOutVariant === merchandiseId;
   const noticeText = notice?.variant === merchandiseId ? notice.text : null;
+  // Gives way to the notice, which carries a fresher count than the page does.
+  const lowStock =
+    !soldOut &&
+    !noticeText &&
+    quantityAvailable !== null &&
+    quantityAvailable > 0 &&
+    quantityAvailable <= LOW_STOCK_THRESHOLD;
   const buttonLabel = soldOut ? 'Sold Out' : added ? 'Added!' : loading ? 'Adding...' : 'Add to Cart';
 
   return (
     <>
       {/* In-page controls */}
       <div ref={sectionRef} className="flex flex-col gap-3 w-full">
+        {lowStock && (
+          <p className="flex items-center gap-2 text-sm font-bold text-[#E0A33E]">
+            <span aria-hidden="true" className="w-2 h-2 rounded-full bg-current" />
+            Only {quantityAvailable} left in stock
+          </p>
+        )}
         <div className="flex w-full h-12 gap-3">
           <QuantitySelector quantity={quantity} onChange={setQuantity} />
           <button

@@ -1,5 +1,11 @@
 import { createStorefrontApiClient } from '@shopify/storefront-api-client';
 import { SITE_URL } from '@/lib/site';
+import {
+  DISCLOSURES_QUERY,
+  parseDisclosures,
+  type Disclosure,
+  type RawDisclosures,
+} from '@/lib/product-notices';
 
 export type ProductListItem = {
   id: string;
@@ -38,6 +44,8 @@ export type ProductVariant = {
     currencyCode: string;
   } | null;
   availableForSale: boolean;
+  // Null when Shopify reports no count; zero or below when overselling is allowed.
+  quantityAvailable: number | null;
   selectedOptions: { name: string; value: string }[];
   image: { url: string } | null;
 };
@@ -67,6 +75,7 @@ export type Product = {
   };
   variants: ProductVariant[];
   specs: ProductSpecs;
+  disclosures: Disclosure[];
   options: { name: string; values: string[] }[];
   // Native Shopify swatches for the "Color" option, keyed by lowercased value
   // (e.g. "black"). Merchant-controlled in admin, so new colors flow through
@@ -79,6 +88,12 @@ export type Product = {
   primaryCollection: { title: string; handle: string } | null;
   seo: { title: string | null; description: string | null };
 };
+
+// Product names are brand words (TALON), so anywhere a search engine reads the name
+// it gets the product type as well: "TALON Ultralight Stove Legs".
+export function descriptiveTitle(product: { title: string; productType: string | null }): string {
+  return product.productType ? `${product.title} ${product.productType}` : product.title;
+}
 
 export type CollectionListItem = {
   id: string;
@@ -231,6 +246,7 @@ export async function getProduct(handle: string): Promise<Product | null> {
               currencyCode
             }
             availableForSale
+            quantityAvailable
             selectedOptions {
               name
               value
@@ -250,14 +266,20 @@ export async function getProduct(handle: string): Promise<Product | null> {
           key
           value
         }
+        ${DISCLOSURES_QUERY}
       }
     }
   `,
     { variables: { handle } }
   );
 
-  if (errors) throw new Error(errors.message);
-  if (!data.product) return null;
+  // Shopify reports a field this token can't read as an error but still returns the
+  // rest, so the page only fails when there is nothing to show.
+  if (errors) {
+    if (!data?.product) throw new Error(errors.message);
+    console.error('Shopify returned a partial product:', errors.message);
+  }
+  if (!data?.product) return null;
 
   const metafields: { key: string; value: string }[] = data.product.metafields?.filter(Boolean) ?? [];
   const getMeta = (key: string) => metafields.find((m) => m.key === key)?.value ?? null;
@@ -294,6 +316,7 @@ export async function getProduct(handle: string): Promise<Product | null> {
       origin: getMeta('origin'),
       instructions: parseLink(getMeta('instructions')),
     },
+    disclosures: parseDisclosures(data.product.disclosures),
   };
 }
 
@@ -332,6 +355,7 @@ export type FeedProduct = {
   title: string;
   handle: string;
   description: string;
+  disclosures: Disclosure[];
   productType: string | null;
   vendor: string;
   images: { url: string; altText: string | null }[];
@@ -357,6 +381,7 @@ export async function getAllProductsForFeed(): Promise<FeedProduct[]> {
             title
             handle
             description
+            ${DISCLOSURES_QUERY}
             productType
             vendor
             images(first: 10) { nodes { url altText } }
@@ -380,9 +405,15 @@ export async function getAllProductsForFeed(): Promise<FeedProduct[]> {
       { variables: { cursor } }
     );
 
-    if (errors) throw new Error(errors.message);
+    // Shopify reports a field this token can't read as an error but still returns the
+    // rest, so the feed only fails when there is nothing to show.
+    if (errors) {
+      if (!data?.products) throw new Error(errors.message);
+      console.error('Shopify returned a partial products:', errors.message);
+    }
 
-    type RawNode = Omit<FeedProduct, 'images' | 'variants' | 'productType'> & {
+    type RawNode = Omit<FeedProduct, 'images' | 'variants' | 'productType' | 'disclosures'> & {
+      disclosures: RawDisclosures;
       productType: string;
       images: { nodes: { url: string; altText: string | null }[] };
       variants: { nodes: FeedVariant[] };
@@ -393,6 +424,7 @@ export async function getAllProductsForFeed(): Promise<FeedProduct[]> {
       all.push({
         ...node,
         productType: normalizeProductType(node.productType),
+        disclosures: parseDisclosures(node.disclosures),
         images: node.images.nodes,
         variants: node.variants.nodes,
       });

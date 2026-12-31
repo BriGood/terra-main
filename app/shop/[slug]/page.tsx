@@ -98,7 +98,7 @@ export default async function ProductPage({
   };
 
   return (
-    <main className={`min-h-screen flex flex-col bg-black text-white px-6 pt-14 lg:px-20 ${inStock ? '' : 'pb-14'}`}>
+    <main className={`min-h-screen flex flex-col bg-black text-white px-6 pt-10 lg:pt-14 lg:px-20 ${inStock ? '' : 'pb-14'}`}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -121,14 +121,14 @@ export default async function ProductPage({
             width where a 4:3 image and its thumbnails still fit the window height
             (16rem covers the nav, breadcrumb, thumbnail strip and some space below it). It never drops
             below 37.5rem for height alone, so short laptop screens keep a big photo. */}
-        <div className={`${inStock ? 'pb-20' : ''} grid grid-cols-1 lg:grid-cols-[minmax(0,min(75rem,max(37.5rem,calc((100svh-16rem)*4/3))))_clamp(22rem,32vw,31rem)] lg:justify-center gap-6 lg:gap-12`}>
+        <div className={`${inStock ? 'pb-20' : ''} grid grid-cols-1 lg:grid-cols-[minmax(0,min(75rem,max(37.5rem,calc((100svh-16rem)*4/3))))_clamp(22rem,32vw,31rem)] lg:justify-center gap-4 lg:gap-12`}>
 
           {/* Images */}
           <ProductImageCarousel images={product.images} title={product.title} />
 
           {/* Details */}
           <div className="flex flex-col">
-            <div className="mb-4">
+            <div className="mb-3 lg:mb-4">
               {/* One heading, so it says what the product is and not just its name. */}
               <h1 className="uppercase tracking-widest">
                 <span className="block text-3xl font-extrabold">{product.title}</span>

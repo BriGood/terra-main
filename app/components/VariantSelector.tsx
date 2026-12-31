@@ -18,6 +18,10 @@ const COLOR_MAP: Record<string, string> = {
 };
 const FALLBACK_SWATCH = '#3a3a3a';
 
+// Counted per variant, so each color warns on its own. Raise it as sales pick up:
+// around two to three weeks of a typical color's sales keeps the message meaningful.
+const LOW_STOCK_THRESHOLD = 5;
+
 type Props = {
   variants: ProductVariant[];
   storeDomain: string;
@@ -30,6 +34,8 @@ export default function VariantSelector({ variants, storeDomain, productTitle, p
   const [selectedId, setSelectedId] = useState(variants[0]?.id ?? '');
   const [notifyEmail, setNotifyEmail] = useState('');
   const [notifyState, setNotifyState] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  // The variant whose count the cart has since corrected; AddToCart shows the real one.
+  const [staleCountId, setStaleCountId] = useState<string | null>(null);
   const { showImage } = useProductImageJump();
 
   const selected = variants.find((v) => v.id === selectedId) ?? variants[0];
@@ -40,6 +46,14 @@ export default function VariantSelector({ variants, storeDomain, productTitle, p
     parseFloat(selected.compareAtPrice.amount) > parseFloat(selected.price.amount)
       ? formatPrice(selected.compareAtPrice.amount, selected.compareAtPrice.currencyCode)
       : null;
+
+  const { quantityAvailable } = selected;
+  const lowStock =
+    selected.availableForSale &&
+    staleCountId !== selected.id &&
+    quantityAvailable !== null &&
+    quantityAvailable > 0 &&
+    quantityAvailable <= LOW_STOCK_THRESHOLD;
 
   const hasColors = variants.some((v) => v.selectedOptions.some((o) => o.name === 'Color'));
 
@@ -66,23 +80,33 @@ export default function VariantSelector({ variants, storeDomain, productTitle, p
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    // Tighter below lg, where the photo sits on top: it keeps Add to Cart on the first
+    // screen of a typical phone.
+    <div className="flex flex-col gap-5 lg:gap-6">
 
       {/* Price */}
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-x-3">
         <p className="text-2xl font-bold">{price}</p>
         {compareAtPrice && (
           <span data-nosnippet="" className="text-lg text-[#888888] line-through">{compareAtPrice}</span>
+        )}
+        {lowStock && (
+          <p className="flex items-center gap-2 text-sm font-bold text-[#E0A33E]">
+            <span aria-hidden="true" className="w-2 h-2 rounded-full bg-current" />
+            Only {quantityAvailable} left in stock
+          </p>
         )}
       </div>
 
       {/* Color selector */}
       {hasColors && (
-        <div className="flex flex-col gap-3">
-          <p className="text-xs uppercase tracking-widest text-white mb-2">
+        // Below lg the name sits beside the swatches, and the row is always two lines
+        // of it tall, so a long name wraps without moving the buttons.
+        <div className="flex flex-row-reverse items-center justify-end gap-4 min-h-8 lg:flex-col lg:items-start lg:gap-3">
+          <p className="text-xs uppercase tracking-widest text-white lg:mb-2">
             Color — {colorOption?.value}
           </p>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-none lg:flex-wrap gap-3">
             {variants.map((v) => {
               const color = v.selectedOptions.find((o) => o.name === 'Color')?.value ?? '';
               if (!color) return null;
@@ -122,8 +146,8 @@ export default function VariantSelector({ variants, storeDomain, productTitle, p
         <AddToCart
           merchandiseId={selected.id}
           availableForSale={selected.availableForSale}
-          quantityAvailable={selected.quantityAvailable}
           storeDomain={storeDomain}
+          onStockShort={() => setStaleCountId(selected.id)}
         />
       ) : (
         <div className="flex flex-col gap-3">

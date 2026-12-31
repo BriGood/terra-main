@@ -144,7 +144,7 @@ export default function ProductImageCarousel({ images, title }: Props) {
                 <div
                   key={i}
                   onClick={() => setZoomed(true)}
-                  className="relative aspect-[4/3] flex-none w-full snap-start bg-[#111] overflow-hidden cursor-zoom-in"
+                  className="relative aspect-[4/3] [@media(max-height:700px)]:aspect-[3/2] flex-none w-full snap-start bg-[#111] overflow-hidden cursor-zoom-in"
                 >
                   <Image
                     src={image.url}
@@ -165,7 +165,7 @@ export default function ProductImageCarousel({ images, title }: Props) {
             )}
           </div>
           {images.length > 1 && (
-            <div className="flex justify-center gap-2 mt-3">
+            <div className="flex justify-center gap-2 mt-2">
               {images.map((_, i) => (
                 <button
                   key={i}

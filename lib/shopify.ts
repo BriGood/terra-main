@@ -320,6 +320,17 @@ export async function getProduct(handle: string): Promise<Product | null> {
   };
 }
 
+// Old handle → new handle, for products renamed in Shopify. Only consulted once the
+// old handle stops resolving, so an entry can ship before the rename happens.
+const RENAMED_HANDLES: Record<string, string> = {
+  talons: 'talon-fuel-canister-stand',
+  sixshooter: 'sixshooter-nicotine-pouch-case',
+};
+
+export function renamedHandle(handle: string): string | null {
+  return Object.hasOwn(RENAMED_HANDLES, handle) ? RENAMED_HANDLES[handle] : null;
+}
+
 // Link metafields come back as JSON: {"text":"…","url":"https://…"}. Links to this site
 // become paths, so they open in place and work on previews. Null when unset or malformed.
 function parseLink(value: string | null): { text: string; href: string } | null {

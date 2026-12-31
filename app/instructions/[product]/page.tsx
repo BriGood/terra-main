@@ -3,7 +3,10 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import Breadcrumbs from '@/app/components/Breadcrumbs';
 import Link from '@/app/components/HoverPrefetchLink';
-import { GUIDES, GUIDE_IMAGE_BASE } from '@/lib/guides';
+import ProductNotices from '@/app/components/ProductNotices';
+import { GUIDES, GUIDE_IMAGE_BASE, type Guide } from '@/lib/guides';
+import { disclosuresToNotices, type Notice } from '@/lib/product-notices';
+import { getProduct, renamedHandle } from '@/lib/shopify';
 
 type Props = { params: Promise<{ product: string }> };
 
@@ -23,10 +26,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+// The product's own disclosures, so they're edited once in Shopify. Empty if Shopify
+// can't be reached, which must not take the instructions down with it.
+async function loadDisclosures(guide: Guide): Promise<Notice[]> {
+  const handle = guide.productHref.split('/').pop()!;
+  try {
+    let product = await getProduct(handle);
+    const renamed = renamedHandle(handle);
+    if (!product && renamed) product = await getProduct(renamed);
+    return disclosuresToNotices(product?.disclosures ?? []);
+  } catch (e) {
+    console.error(`Loading disclosures for ${guide.name} failed:`, e);
+    return [];
+  }
+}
+
 export default async function GuidePage({ params }: Props) {
   const { product } = await params;
   const guide = GUIDES.find((g) => g.slug === product);
   if (!guide) notFound();
+
+  const disclosures = await loadDisclosures(guide);
 
   return (
     <main className="bg-black text-white px-6 pt-14 pb-24 lg:px-20">
@@ -59,6 +79,8 @@ export default async function GuidePage({ params }: Props) {
                 <h2 className={`font-bold uppercase tracking-wide mb-1 ${step.critical ? 'text-[#D4625A]' : ''}`}>{step.title}</h2>
                 <p className={`leading-relaxed ${step.critical ? 'text-[#D4625A]' : 'text-[#aaaaaa]'}`}>
                   {step.body}
+                  {step.warning && <span className="text-[#D4625A]"> {step.warning}</span>}
+                  {step.afterWarning && ` ${step.afterWarning}`}
                 </p>
                 {step.tip && (
                   <p className="mt-3 border-l-2 border-[#555] pl-4 text-[#aaaaaa] leading-relaxed">
@@ -77,14 +99,18 @@ export default async function GuidePage({ params }: Props) {
           </div>
         )}
 
-        <div className="mt-8 border border-[#333] p-5">
-          <h2 className="text-xs font-bold uppercase tracking-widest mb-3">Safety</h2>
-          {guide.notices.map((notice) => (
-            <p key={notice} className="text-sm text-[#aaaaaa] leading-relaxed mb-3 last:mb-0">
-              {notice}
-            </p>
-          ))}
-        </div>
+        {disclosures.length === 0 && (
+          <div className="mt-8 border border-[#333] p-5">
+            <h2 className="text-xs font-bold uppercase tracking-widest mb-3">Safety</h2>
+            {guide.fallbackNotices.map((notice) => (
+              <p key={notice} className="text-sm text-[#aaaaaa] leading-relaxed mb-3 last:mb-0">
+                {notice}
+              </p>
+            ))}
+          </div>
+        )}
+
+        <ProductNotices notices={disclosures} />
 
         <Link
           href={guide.productHref}

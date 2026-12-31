@@ -54,12 +54,7 @@ export function resolveNotices(
   if (disclosures.length > 0) {
     return {
       body: descriptionHtml,
-      notices: disclosures.map((d) => ({
-        title: d.title,
-        summary: null,
-        symbol: d.symbol,
-        html: richTextToHtml(d.content),
-      })),
+      notices: disclosuresToNotices(disclosures),
     };
   }
 
@@ -76,6 +71,15 @@ export function resolveNotices(
       },
     ],
   };
+}
+
+export function disclosuresToNotices(disclosures: Disclosure[]): Notice[] {
+  return disclosures.map((d) => ({
+    title: d.title,
+    summary: null,
+    symbol: d.symbol,
+    html: richTextToHtml(d.content),
+  }));
 }
 
 export function disclosuresToText(disclosures: Disclosure[]): string {

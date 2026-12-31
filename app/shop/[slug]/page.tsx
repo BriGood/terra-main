@@ -1,7 +1,7 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { descriptiveTitle, getProduct, getProducts } from '@/lib/shopify';
+import { descriptiveTitle, getProduct, getProducts, renamedHandle } from '@/lib/shopify';
 import { resolveNotices } from '@/lib/product-notices';
 import { SITE_URL } from '@/lib/site';
 import ProductImageCarousel from '@/app/components/ProductImageCarousel';
@@ -14,13 +14,6 @@ import Link from '@/app/components/HoverPrefetchLink';
 
 // Deduped so generateMetadata and the page share a single Shopify request per render.
 const loadProduct = cache(getProduct);
-
-// Old handle → new handle, for products renamed in Shopify. Only consulted once the
-// old handle stops resolving, so an entry can ship before the rename happens.
-const RENAMED_HANDLES: Record<string, string> = {
-  talons: 'talon-fuel-canister-stand',
-  sixshooter: 'sixshooter-nicotine-pouch-case',
-};
 
 // Prerenders the catalog at build so product pages are served from cache like
 // the rest of the site. Products added later render on their first visit and
@@ -78,7 +71,7 @@ export default async function ProductPage({
   const product = await loadProduct(slug);
 
   if (!product) {
-    const renamed = Object.hasOwn(RENAMED_HANDLES, slug) ? RENAMED_HANDLES[slug] : null;
+    const renamed = renamedHandle(slug);
     if (renamed && (await loadProduct(renamed))) permanentRedirect(`/shop/${renamed}`);
     notFound();
   }

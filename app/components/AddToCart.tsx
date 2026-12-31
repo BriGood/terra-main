@@ -8,7 +8,6 @@ import ExpressCheckout from './ExpressCheckout';
 type Props = {
   merchandiseId: string;
   availableForSale: boolean;
-  checkoutUrl: string;
   storeDomain: string;
 };
 
@@ -78,7 +77,7 @@ export function StickyBarSlot() {
   );
 }
 
-export default function AddToCart({ merchandiseId, availableForSale, checkoutUrl, storeDomain }: Props) {
+export default function AddToCart({ merchandiseId, availableForSale, storeDomain }: Props) {
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
   // Keyed by variant so picking another colour clears them without an effect.
@@ -173,8 +172,8 @@ export default function AddToCart({ merchandiseId, availableForSale, checkoutUrl
 
         <ExpressCheckout
           variantId={merchandiseId.split('/').pop() ?? ''}
+          quantity={quantity}
           storeDomain={storeDomain}
-          checkoutUrl={checkoutUrl}
         />
       </div>
 

@@ -122,7 +122,6 @@ export default function VariantSelector({ variants, storeDomain, productTitle, p
         <AddToCart
           merchandiseId={selected.id}
           availableForSale={selected.availableForSale}
-          checkoutUrl={`https://${storeDomain}/cart/${selected.id.split('/').pop()}:1`}
           storeDomain={storeDomain}
         />
       ) : (

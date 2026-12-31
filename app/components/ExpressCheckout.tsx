@@ -1,16 +1,22 @@
 'use client';
 
 import Image from 'next/image';
+import { useCart } from '@/app/context/CartContext';
 import { useOptedOut, withCheckoutConsent } from '@/lib/privacy';
 
 type Props = {
   variantId: string;
+  quantity: number;
   storeDomain: string;
-  checkoutUrl: string;
 };
 
-export default function ExpressCheckout({ checkoutUrl }: Props) {
+export default function ExpressCheckout({ variantId, quantity, storeDomain }: Props) {
   const optedOut = useOptedOut();
+  const { storefrontToken } = useCart();
+
+  // The token tells Shopify which sales channel the order came from. Without it, the
+  // order isn't credited to Headless like the ones placed through the cart.
+  const checkoutUrl = `https://${storeDomain}/cart/${variantId}:${quantity}?access_token=${encodeURIComponent(storefrontToken)}`;
 
   return (
     <div className="flex flex-col gap-3">

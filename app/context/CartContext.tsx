@@ -30,6 +30,8 @@ type CartContextType = {
   removeItem: (lineId: string) => Promise<void>;
   checkoutUrl: string | null;
   freeShippingThreshold: Money | null;
+  // Public token, for checkout links that aren't built by the Storefront API.
+  storefrontToken: string;
 };
 
 const CartContext = createContext<CartContextType | null>(null);
@@ -123,6 +125,7 @@ export function CartProvider({
       removeItem,
       checkoutUrl: cart?.checkoutUrl ?? null,
       freeShippingThreshold,
+      storefrontToken,
     }}>
       {children}
     </CartContext.Provider>
